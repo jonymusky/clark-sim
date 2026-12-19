@@ -118,7 +118,7 @@ function hint(r){
  if(!r.stage&&r.gap<2.6&&!r.inserted&&r.aligned&&r.h<=.12)return 'Avanzá de a toques. Entrá a menos de 2 km/h.|Tap forward. Approach below 2 km/h.'
  if(!r.stage)return r.inserted?'Frená y elevá con E (+) hasta 20 cm.|Stop and lift with E (+) to 20 cm.':r.h>.12?'Bajá con Q (−) a 8 cm.|Lower with Q (−) to 8 cm.':'Avanzá con W (↑) e insertá las horquillas en A.|Drive forward with W (↑) and insert the forks into A.'
  if(r.stage===2)return 'Bajá a 8 cm, retrocedé recto con S (↓) y frená.|Lower to 8 cm, reverse straight with S (↓) and stop.'
- if(r.h<.16)return 'Elevá a 20 cm con E (+).|Raise to 20 cm with E (+).'
+ if(r.h<.16&&!r.docked)return 'Elevá a 20 cm con E (+).|Raise to 20 cm with E (+).'
  if(r.h>.34)return 'Frená y bajá con Q (−) a 20 cm.|Stop and lower with Q (−) to 20 cm.'
  if(r.docked)return 'Frená y bajá con Q (−) hasta apoyar.|Stop and lower with Q (−) until grounded.'
  if(r.z<0&&r.x<1)return 'Retrocedé con S (↓) para dejar espacio de giro.|Reverse with S (↓) to make room to steer.'

@@ -70,3 +70,8 @@ footer,.kicker,header strong{display:none}header{justify-content:end}h1{font-siz
 @media(max-width:1070px),(pointer:coarse){#shortcuts{display:none}}
 @media(max-height:760px) and (orientation:landscape){h1{font-size:16vh;margin:1vh 0 2vh}p{margin:10px 0 14px}label{margin:0 0 8px}.primary{height:48px}main .help{margin:0}}
 @media(max-height:530px) and (orientation:landscape){h1{display:none}main{top:6px;transform:none} p{min-height:0;margin:4px 0}.primary{height:42px}}
+@media(max-height:735px) and (max-aspect-ratio:4/5){
+h1{font-size:7vh;margin:6px 0}.kicker{font-size:10px}
+p{min-height:0;margin:7px 0}label{margin:5px 0}
+main{bottom:1vh}main .help{margin:0}
+}

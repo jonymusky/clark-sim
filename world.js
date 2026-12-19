@@ -258,7 +258,7 @@ for(const [x,name,col] of [[0,'A',0xffc600],[5,'B',0x32dbec]]){
 bake(yard)
 
 // Instrument cluster angled toward the operator.
-const cluster=group(truck,.105,1.185,-.52)
+const cluster=group(truck,.232,1.274,-.55)
 cluster.rotation.x=-.72
 b(cluster,iron,0,0,0,.31,.157,.06,.018)
 const screen=texture(512,224,()=>{})
