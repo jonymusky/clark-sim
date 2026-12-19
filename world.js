@@ -280,3 +280,54 @@ export function instruments(v,h){
  }
  screen.needsUpdate=true
 }
+
+const modules=new Map()
+export function setCourse(r){
+ for(const m of modules.values())m.root.visible=false
+ if(!r)return
+ if(!modules.has(r.course)){
+ const root=group(),fixtures=group(root)
+ const tall=pallet.clone()
+ root.add(tall);tall.visible=false
+ for(const o of r.cones){
+ if(o.post){
+ for(const z of [-.81,.81])b(fixtures,0x15447a,o.x,1.31,o.z+z,.113,2.62,.112)
+ continue
+ }
+ b(fixtures,rubber,o.x,.035,o.z,.352,.074,.352)
+ cyl(fixtures,0xff5500,o.x,.331,o.z,.162,.554,'y',20,.035)
+ cyl(fixtures,0xffffff,o.x,.344,o.z,.107,.091,'y',20,.083)
+ }
+ if(r.level){
+ const h=r.level
+ b(fixtures,0x59606a,5,h-.06,-5,2.22,.12,1.71)
+ b(fixtures,0xf57d11,5,h-.065,-4.131,2.25,.131,.051)
+ if(r.course==='rack'){
+ b(fixtures,0xf57d11,5,2.49,-4.131,2.25,.131,.051)
+ for(const s of [-1,1])for(let i=0;i<4;i++)b(fixtures,0x204275,5+s*1.1,.31+i*.62,-5,.043,.049,1.74).rotation.x=i%2?.35:-.35
+ }else b(fixtures,0x454b52,5,h/2,-5.05,2.13,h,1.57)
+ for(const s of [-1,1])b(fixtures,0x32dbec,5+s*.884,h+.006,-5,.06,.012,1.68)
+ }
+ if(r.course==='ramp'){
+ const slope=group(root,0,.25,2.9833);slope.rotation.x=-Math.atan(.12)
+ b(slope,0x595d60,0,-.28,0,4,.56,4.197)
+ b(fixtures,0x595d60,0,.25,8.085,4,.5,6.04)
+ for(const s of [-1,1]){
+ b(slope,yellow,s*1.947,.045,0,.105,.1,4.197)
+ b(fixtures,yellow,s*1.947,.545,8.085,.105,.1,6.04)
+ }
+ for(let j=0;j<16;j++)b(slope,rim,0,.005,-2+j*.26,3.78,.009,.032)
+ }
+ const gates=r.gates.map(({x,z,dir,r:radius},i)=>{
+ const g=group(root,x,r.course==='ramp'&&z>4?.5:0,z)
+ const hoop=ring(g,dir?0x18f0df:0xff3425,0,.025,0,radius,.034);hoop.rotation.x=Math.PI/2
+ const badge=sign(g,dir?String(i+1):'STOP',0,1.7,0,1.24,.49,0,dir?'#102327':'white',dir?'#3ff4da':'#be2917')
+ return {g,badge}
+ })
+ bake(fixtures)
+ modules.set(r.course,{root,tall,gates})
+ }
+ const module=modules.get(r.course)
+ module.root.visible=true
+ return module
+}

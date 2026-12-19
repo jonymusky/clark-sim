@@ -9,7 +9,7 @@ function drive(key,meters,steer=''){
  for(let i=0;i<2000;i++){
  const left=meters-(run.distance-start)
  if(left<.01&&run.v===0)return
- hold(steer+(left<=run.v**2/7?'':Math.abs(run.v)>1.2?'':key),1)
+ hold(steer+(left<=run.v**2/7?'':Math.abs(run.v)>(run.level?.65:1.2)?'':key),1)
  }
  throw Error(JSON.stringify(run))
 }
@@ -45,3 +45,35 @@ assert.equal(run.events.filter(e=>e.event==='collision').length,1)
 hold('e',150)
 hold('s',100)
 assert.ok(run.events.some(e=>e.event==='high'))
+import {courses} from './courses.mjs'
+for(const course of Object.keys(courses)){
+ run=new Run(180,[],course)
+ drive('w',course==='ramp'?2.88:4.98)
+ hold('e',35)
+ assert.equal(run.stage,1,course)
+ if(course==='ramp'){
+ drive('s',9.7)
+ assert.equal(run.passed,1)
+ drive('w',7.4)
+ assert.equal(run.passed,2)
+ }else{
+ for(const g of run.gates){
+ const n=run.passed
+ run.x=g.x;run.z=g.z
+ if(g.dir)hold(g.dir>0?'s':'w',10)
+ assert.equal(run.passed,n)
+ hold(g.dir===1?'w':g.dir===-1?'s':' ',50)
+ hold('',35)
+ assert.equal(run.passed,n+1,course)
+ }
+ }
+ run.x=5;run.z=-1.5;run.yaw=0
+ if(run.level)hold('e',Math.ceil((run.level+.22-run.h)/.0036))
+ drive('w',1.6)
+ hold('q',100)
+ assert.equal(run.stage,2,course)
+ drive('s',1.65)
+ hold('q',350)
+ assert.equal(run.done,'complete',course)
+ assert.equal(run.report().score,100,course); console.log(course,run.report().score)
+}

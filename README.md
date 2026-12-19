@@ -24,3 +24,11 @@ Prototipo con cinemática simplificada, límites de recorrido y colisiones aprox
 - Three.js r186 y complementos, MIT en vendor/LICENSE
 - Barlow Condensed, OFL en font-license.txt
 - [Factory Yard](https://polyhaven.com/a/factory_yard) y [Asphalt 02](https://polyhaven.com/a/asphalt_02) de Poly Haven, CC0
+
+## Ejercicios
+
+Cada modo permite elegir un ejercicio por intento. El selector incluye traslado básico, pasillo con parada, eslalon hacia adelante, reversa con pallet doble, rampa de ida y vuelta, muelle y estantería. Los controles se muestran antes del inicio. Los portales se validan en orden, según el sentido de marcha y el cruce del centro del vehículo. La entrega requiere pasar todos los controles. El informe identifica el ejercicio y cuántos controles se completaron.
+
+La rampa aproxima el cabeceo mediante la altura de los ejes. No calcula tracción ni transferencia de masas. El muelle y el rack usan un nivel de descarga cada uno. El reloj y el registro pertenecen al navegador. Cada reinicio crea un intento independiente.
+
+Las pruebas cubren el circuito básico completo con entradas de teclado simuladas, faltas, vencimiento y las fases de los demás módulos por separado, con reposicionamiento entre fases.

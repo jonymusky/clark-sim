@@ -1,4 +1,6 @@
-import {instruments,T,scene,camera,truck,carriage,pallet,wheels,obstacles,steering,bays,beacon,render,resize} from './world.js'
+import {courses,elevation} from './courses.mjs'
+let moduleView
+import {setCourse,instruments,T,scene,camera,truck,carriage,pallet,wheels,obstacles,steering,bays,beacon,render,resize} from './world.js'
 const $=id=>document.querySelector('#'+id)
 function home(){
  pallet.visible=false
@@ -16,10 +18,14 @@ let en=new URLSearchParams(location.search).get('lang')==='en',assessment=false,
 const keys=new Set(),dialog=document.querySelector('dialog')
 const tr=s=>s.split('|')[+en]||s.split('|')[0]
 const names={
+ gate:'Control superado|Checkpoint cleared',shelf:'Revisá altura y alineación en B|Check height and alignment at B',rampTurn:'Giro en rampa|Turning on ramp',
  impact:'Impacto contra el pallet|Pallet impact',collision:'Choque o salida del perímetro|Collision or boundary hit',entry:'Revisá altura y alineación|Check height and alignment',speed:'Exceso de velocidad|Speeding',high:'Circulación con horquillas altas|Travel with raised forks',moving:'Frená antes de operar el mástil|Stop before lifting or lowering',turn:'Giro brusco a velocidad alta|Fast cornering',outside:'Bajá la carga dentro de B|Lower the load inside B',straight:'Retirá en línea recta|Back out straight',pickup:'Pallet recogido|Pallet picked up',placed:'Entrega en B|Delivered to B',withdrawn:'Retiro completo|Forks withdrawn'
 }
 const disclaimer='Simulación orientativa. No acredita competencia laboral ni reemplaza la capacitación y evaluación práctica presencial.|Simulation only. Does not certify job competency or replace practical training and in-person assessment.'
 function menu(){
+ const selected=$('course').value||'basic'
+ $('course').innerHTML=Object.entries(courses).map(([id,[name]])=>'<option value="'+id+'">'+tr(name)+'</option>').join('')
+ $('course').value=selected
  document.documentElement.lang=en?'en':'es'
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t))
  $('lang').textContent=en?'ES':'EN'
@@ -51,7 +57,7 @@ function beep(f){
 }
 function row(l,r){return '<div class="row"><span>'+tr(l)+'</span><b>'+r+'</b></div>'}
 function panel(title,html,buttons){
- keys.clear();paused=true
+ dialog.className='';keys.clear();paused=true
  if(gain)gain.gain.value=0
  dialog.innerHTML='<h2>'+tr(title)+'</h2>'+html+'<small>'+tr(disclaimer)+'</small>'
  buttons.forEach(([label,fn],i)=>{
@@ -62,36 +68,45 @@ function panel(title,html,buttons){
 }
 function controls(){
  const rows=[['Avanzar / retroceder|Forward / reverse','W S　↑ ↓'],['Dirección|Steer','A D　← →'],['Subir / bajar|Raise / lower','E Q　+ −'],['Frenar|Brake',tr('Espacio|Space')],['Cámara|Camera','C'],['Mirar atrás|Look back','R'],['Inclinarse en cabina|Lean in cab','Shift'],['Pausa|Pause','Esc']]
- panel(run?'Pausa|Paused':'Controles|Controls',rows.map(a=>row(...a)).join('')+'<p>'+tr('Límite del patio 10 km/h. Frená para elevar o bajar. Arrastrá para mirar alrededor. En evaluación el reloj sigue corriendo.|Yard limit 10 km/h. Stop to raise or lower. Drag to look around. Assessment time keeps running.')+'</p>',run?[['Continuar|Resume',()=>{}],['Reiniciar|Restart',begin],['Salir|Exit',reset]]:[['Volver|Back',()=>{}]])
+ panel(run?'Pausa|Paused':'Controles|Controls',rows.map(a=>row(...a)).join('')+'<p>'+tr('Límite del patio 10 km/h. Frená para elevar o bajar. Arrastrá para mirar alrededor. En evaluación el reloj sigue corriendo.|Yard limit 10 km/h. Stop to raise or lower. Drag to look around. Assessment time keeps running.')+'</p>',run?[['Continuar|Resume',()=>{}],['Reiniciar|Restart',brief],['Salir|Exit',reset]]:[['Volver|Back',()=>{}]])
 }
 document.querySelectorAll('.help').forEach(b=>b.onclick=controls)
 $('pause').onclick=controls
 dialog.oncancel=e=>{e.preventDefault();if(!run?.done){dialog.close();paused=false}}
 function reset(){
+ setCourse(null);truck.rotation.x=0
  run=null;keys.clear();document.body.className='';$('hud').hidden=true
  truck.position.set(0,0,0);truck.rotation.y=0;pallet.position.set(0,0,-5);pallet.rotation.y=0
  wheels.forEach(w=>w.joint.rotation.y=0)
  camera.clearViewOffset();home()
 }
 function begin(){
- sound();keys.clear();run=new Run(assessment?Number($('mins').value)*60:0,obstacles)
+ sound();keys.clear();run=new Run(assessment?Number($('mins').value)*60:0,obstacles,$('course').value);moduleView=setCourse(run)
  start=performance.now();prev=start;view=$('pov').checked?1:0;orbit=0
  document.body.className='running';$('hud').hidden=false
  camera.clearViewOffset();draw()
 }
-$('play').onclick=()=>{
- if(assessment){
- if(!$('mins').value||!$('mins').reportValidity()){if(!$('mins').value)$('mins').value=5;return}
- panel('Evaluación|Assessment','<p>'+$('desc').textContent+'</p>'+row('Tiempo|Time',$('mins').value+' min')+row('Choque|Collision','−20')+row('Impacto contra el pallet|Pallet impact','−15')+row('Entrada incorrecta / carga alta|Bad entry / high load','−10')+row('Otras faltas|Other faults','−5')+'<p>'+tr('Límite 10 km/h. El reloj no se detiene. Si no terminás, el resultado es 0. Consultá los controles antes de iniciar.|Limit 10 km/h. Timer cannot be paused. Incomplete attempts score 0. Review controls before starting.')+'</p>',[['Iniciar evaluación|Start assessment',begin],['Volver|Back',()=>{}]])
- }else begin()
+function brief(){
+ if(assessment&&!$('mins').reportValidity())return
+ if(run)reset()
+ const course=courses[$('course').value]
+ const touch=matchMedia('(pointer:coarse),(max-width:720px)').matches
+ const items=touch?[['Avanzar / retroceder|Drive / reverse','↑ ↓'],['Girar|Steer','← →'],['Elevar / bajar|Raise / lower','+ −'],['Frenar|Brake','■'],['Cámara|Camera','C'],['Pausa|Pause','Ⅱ']]:
+ [['Avanzar / retroceder|Drive / reverse','W S'],['Girar izquierda / derecha|Steer left / right','A D'],['Elevar / bajar|Raise / lower','E Q'],['Frenar|Brake',tr('Espacio|Space')],['Cambiar cámara|Cycle cameras','C'],['Mirar atrás|Look back','R'],['Inclinarse en cabina|Lean in cab','Shift'],['Pausa|Pause','Esc']]
+ const cards=items.map(([label,k])=>row(label,k.split(' ').map(x=>'<kbd>'+x+'</kbd>').join(' '))).join('')
+ const rules=assessment?'<p><b>'+$('mins').value+' min</b> · '+tr('El tiempo corre incluso en pausa. Intento incompleto = 0. Choque −20, impacto −15, errores de carga o rampa −10, otras faltas −5.|Time runs during pauses. Incomplete = 0. Collision −20, impact −15, load or ramp faults −10, other faults −5.')+'</p>':''
+ panel('Antes de arrancar|Before you start','<b>'+tr(course[0])+'</b><p>'+tr(course[1])+'</p><div class="keys">'+cards+'</div><p>'+tr('Máximo 10 km/h. Frená antes de usar el mástil. Arrastrá para mirar alrededor.|Limit 10 km/h. Stop before using the mast. Drag to look around.')+'</p>'+rules,[[assessment?'Iniciar evaluación|Start assessment':'Iniciar capacitación|Start training',begin],['Volver|Back',()=>{}]])
+ dialog.className='brief';dialog.scrollTop=0
 }
+$('mins').required=true
+$('play').onclick=brief
 function finish(){
  const report={...run.report(),initialView:$('pov').checked?'cab':'exterior'}
  const download=()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
  const a=document.createElement('a');a.href=url;a.download='liftlab-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);finish()
  }
- panel(run.done==='timeout'?'Tiempo agotado|Time expired':'Maniobra completa|Task completed',row(assessment?'Evaluación|Assessment':'Capacitación|Training',report.score+' / 100')+row('Tiempo|Time',fmt(report.elapsedSeconds))+row('Velocidad máxima|Top speed',report.peakKmh+' km/h')+row('Recorrido|Distance',report.meters+' m')+report.events.map(e=>row(names[e.event],fmt(e.seconds)+(e.penalty?' −'+e.penalty:''))).join(''),[['Descargar informe JSON|Download JSON report',download],['Reintentar|Retry',begin],['Menú|Menu',reset]])
+ panel(run.done==='timeout'?'Tiempo agotado|Time expired':'Maniobra completa|Task completed',row(assessment?'Evaluación|Assessment':'Capacitación|Training',report.score+' / 100')+row('Tiempo|Time',fmt(report.elapsedSeconds))+row('Velocidad máxima|Top speed',report.peakKmh+' km/h')+row('Recorrido|Distance',report.meters+' m')+report.events.map(e=>row(names[e.event],fmt(e.seconds)+(e.penalty?' −'+e.penalty:''))).join(''),[['Descargar informe JSON|Download JSON report',download],['Reintentar|Retry',brief],['Menú|Menu',reset]])
 }
 function cycle(){view=(view+1)%4;orbit=0}
 $('cam').onclick=cycle
@@ -114,6 +129,18 @@ canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
 canvas.onpointermove=e=>{if(drag!=null){orbit-=(e.clientX-drag)*.008;drag=e.clientX}}
 canvas.onlostpointercapture=()=>{drag=null;orbit=0}
 function fmt(t){return [Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')}
+function goal(r){
+ if(r.gate){
+ const g=r.gate,dist=Math.hypot(g.x-r.x,g.z-r.z)
+ const direction=Math.atan2(g.x-r.x,r.z-g.z)+r.yaw
+ const arrows=['↑','↗','→','↘','↓','↙','←','↖']
+ return tr(g.dir===0?'Detenete en STOP|Stop on STOP':g.dir===1?'Avanzá al portal|Drive forward to gate':'Retrocedé al portal|Reverse to gate')+' '+(r.passed+1)+' / '+r.gates.length+'　'+arrows[(Math.round(direction*4/Math.PI)+8)%8]+' '+dist.toFixed(1)+' m'
+ }
+ if(r.stage===2&&r.clear)return tr('Bajá las horquillas y frená|Lower the forks and stop')
+ if(r.stage===2&&r.level)return tr('Retrocedé recto antes de bajar|Reverse straight before lowering')
+ if(r.stage===1&&r.level&&r.gap<3)return tr(r.docked?'Bajá sobre B|Lower onto B':r.course==='rack'?'Entrada a 120 cm · avanzá despacio|Enter at 120 cm · approach slowly':'Entrada a 95 cm · avanzá despacio|Enter at 95 cm · approach slowly')
+ return tr(assessment?['Recoger A|Pick up A','Entregar en B hacia el galpón|Deliver to B facing warehouse','Retirar y frenar|Withdraw and stop'][r.stage]:hint(r))
+}
 function hint(r){
  if(!r.stage&&r.gap<2.6&&!r.inserted&&r.aligned&&r.h<=.12)return 'Avanzá de a toques. Entrá a menos de 2 km/h.|Tap forward. Approach below 2 km/h.'
  if(!r.stage)return r.inserted?'Frená y elevá con E (+) hasta 20 cm.|Stop and lift with E (+) to 20 cm.':r.h>.12?'Bajá con Q (−) a 8 cm.|Lower with Q (−) to 8 cm.':'Avanzá con W (↑) e insertá las horquillas en A.|Drive forward with W (↑) and insert the forks into A.'
@@ -126,13 +153,20 @@ function hint(r){
 }
 function draw(){
  const r=run
+ const y=r.course==='ramp'?elevation(r.x,r.z):0
+ const pitch=r.course==='ramp'?Math.atan2(elevation(r.x,r.z-.73)-elevation(r.x,r.z+.83),1.56):0
+ truck.rotation.x=pitch
  pallet.visible=true;instruments(r.v,r.h)
- truck.position.set(r.x,0,r.z);truck.rotation.y=r.yaw;carriage.position.y=r.h-.17
+ truck.position.set(r.x,y,r.z);truck.rotation.y=r.yaw;carriage.position.y=r.h-.17
  steering.rotation.z=r.turn*3
  wheels.forEach(w=>w.joint.rotation.y=w.front?0:-r.turn)
  beacon.emissive.setHex(Math.sin(r.time*9)>0?0xff6600:0x431100)
  const p=r.stage===2?r.drop:r.stage?r.load:{x:0,z:-5}
- pallet.position.set(p.x,r.stage===1?r.h-.12:0,p.z);pallet.rotation.y=r.stage===2?p.yaw:r.stage?r.yaw:0
+ pallet.position.set(p.x,r.stage===1?r.h-.12+y+1.9*Math.sin(pitch):r.stage===2?r.level:0,p.z);pallet.rotation.y=r.stage===2?p.yaw:r.stage?r.yaw:0
+ pallet.rotation.x=r.stage===1?pitch:0
+ const tall=moduleView.tall
+ tall.visible=r.course==='reverse'
+ if(tall.visible){tall.position.copy(pallet.position);tall.position.y+=1.062;tall.rotation.copy(pallet.rotation)}
  const a=r.yaw+orbit+(keys.has('r')?Math.PI:0)
  const at=(x,y,z)=>new T.Vector3(r.x+x*Math.cos(a)+z*Math.sin(a),y,r.z-x*Math.sin(a)+z*Math.cos(a))
  camera.fov=view===1?87:camera.aspect<.8?73:56
@@ -142,13 +176,15 @@ function draw(){
  else if(view===2){camera.position.copy(at(-.04,.61,-1.29));camera.lookAt(at(0,.12,-3.2))}
  else if(view===3){camera.position.set(r.x,12,r.z+.01);camera.lookAt(r.x,0,r.z)}
  else{camera.position.copy(at(2.3,3.26,4.59));camera.lookAt(at(0,.78,-1.45))}
- bays.forEach((o,i)=>{o.visible=r.stage===i;o.quaternion.copy(camera.quaternion)})
+ camera.position.y+=y
+ moduleView.gates.forEach(({g,badge},i)=>{g.visible=!!r.gate&&i===r.passed;badge.quaternion.copy(camera.quaternion)})
+ bays.forEach((o,i)=>{o.position.y=1.69+(i?r.level:tall.visible?1.05:0);o.visible=r.stage===i&&!r.gate;o.quaternion.copy(camera.quaternion)})
  $('cam').textContent='C · '+tr(['Exterior|Chase','Cabina POV|Cab POV','Horquillas|Forks','Aérea|Top'][view])
  $('shortcuts').textContent=tr(view===1?'Shift  Inclinarse     R  Mirar atrás     C  Cámara':'W S  Marcha     A D  Giro     E Q  Horquillas     Espacio  Freno|W S  Drive     A D  Steer     E Q  Forks     Space  Brake')
  if(view===1&&en)$('shortcuts').textContent='Shift  Lean     R  Look back     C  Camera'
  $('clock').textContent=fmt(r.limit?Math.ceil(r.limit-r.time):r.time)
  $('gauges').innerHTML='<b>'+(r.v<0?'R':r.v>0?'D':'N')+'</b> '+Math.abs(r.v*3.6).toFixed(1)+' km/h　↕ '+Math.round(r.h*100)+' cm'
- $('task').innerHTML='<b>'+tr(assessment?'Evaluación|Assessment':'Capacitación|Training')+'　'+(r.stage+1)+'/3　'+(r.stage===2?'':r.gap.toFixed(1)+' m')+'</b><br>'+tr(assessment?['Recoger A|Pick up A','Entregar en B hacia el galpón|Deliver to B facing warehouse','Retirar y frenar|Withdraw and stop'][r.stage]:hint(r))
+ $('task').innerHTML='<b>'+tr(assessment?'Evaluación|Assessment':'Capacitación|Training')+'　'+(r.stage+1)+'/3　'+(r.stage===2||r.gate?'':r.gap.toFixed(1)+' m')+'</b><br>'+goal(r)
  $('warning').textContent=r.warning?tr(names[r.warning]):''
  render()
 }

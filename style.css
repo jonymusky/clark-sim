@@ -75,3 +75,14 @@ h1{font-size:7vh;margin:6px 0}.kicker{font-size:10px}
 p{min-height:0;margin:7px 0}label{margin:5px 0}
 main{bottom:1vh}main .help{margin:0}
 }
+select{display:block;width:100%;font:bold 15px Arial;background:#141d25e6;color:white;border:1px solid #ffffff50;border-radius:6px;padding:10px;margin-top:14px;cursor:pointer}
+dialog.brief{width:min(92vw,750px);max-height:94dvh}
+.brief h2{margin-bottom:8px}.brief p{margin:6px 0 12px;min-height:auto}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-bottom:12px}
+.keys .row{font-size:14px;align-items:center;gap:6px}
+kbd{display:inline-block;background:#263440;border:1px solid #62717a;border-bottom-width:3px;padding:5px 8px;min-width:29px;text-align:center;border-radius:5px;font:bold 14px monospace}
+.brief .primary{width:auto;display:inline-flex;height:46px}
+@media(max-width:650px){.keys{grid-template-columns:1fr}.brief{padding:16px}.brief h2{font-size:29px}}
+@media(max-height:840px){main h1{font-size:13vh;margin:6px 0 12px}main p{font-size:14px;min-height:0;margin:9px 0 15px}select{margin-top:9px}main label{margin:6px 0}main .help{margin:0}}
+@media(max-height:670px){footer{display:none}main h1{font-size:9vh}main p{display:none}}
+@media(max-aspect-ratio:4/5){main h1{font-size:7vh}main p{display:none}}
