@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liftlab — Clark</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<canvas></canvas>
+<div id="shade"></div>
+<header><strong><i></i> LIFTLAB</strong><nav><button id="audio">♫</button><button id="lang">EN</button><button id="full" aria-label="Fullscreen">⛶</button></nav></header>
+<main>
+<div class="kicker" data-t="Simulador de autoelevador|Forklift simulator"></div>
+<h1>CLARK</h1>
+<div class="tabs"><button id="train" data-t="Capacitación|Training"></button><button id="exam" data-t="Evaluación|Assessment"></button></div>
+<p id="desc"></p>
+<label hidden id="duration"><span data-t="Tiempo (minutos)|Time (minutes)"></span><input id="mins" type="number" min="1" max="60" value="5"></label>
+<label id="povLabel"><input type="checkbox" id="pov"><span data-t="Iniciar en cabina (POV)|Start in cab (POV)"></span></label>
+<button id="play" class="primary"><span data-t="Comenzar|Start"></span> <span>→</span></button>
+<button class="help" data-t="⌨　Controles|⌨　Controls"></button>
+</main>
+<footer><b>01</b><span data-t="Patio de carga|Loading yard"></span><span class="end">CLARK　/　25</span></footer>
+<section hidden id="hud">
+<div id="task"></div><div class="stats"><span id="clock"></span><button id="pause">Ⅱ</button></div>
+<div id="warning"></div>
+<div id="shortcuts"></div><div class="dash"><div id="gauges"></div><div><button id="cam"></button><button class="help">?</button></div></div>
+<div id="touch"><div><button data-k="a">←</button><button data-k="d">→</button><button data-k=" ">■</button></div><div><button data-k="q">−</button><button data-k="e">+</button><button data-k="s">↓</button><button data-k="w">↑</button></div></div>
+</section>
+<dialog></dialog>
+<script type="module" src="game.js"></script>
+</body></html>
