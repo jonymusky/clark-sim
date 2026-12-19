@@ -32,3 +32,5 @@ Cada modo permite elegir un ejercicio por intento. El selector incluye traslado 
 La rampa aproxima el cabeceo mediante la altura de los ejes. No calcula tracción ni transferencia de masas. El muelle y el rack usan un nivel de descarga cada uno. El reloj y el registro pertenecen al navegador. Cada reinicio crea un intento independiente.
 
 Las pruebas cubren el circuito básico completo con entradas de teclado simuladas, faltas, vencimiento y las fases de los demás módulos por separado, con reposicionamiento entre fases.
+
+Los conos se desplazan y pueden volcar al recibir un impacto. Se descuentan 10 puntos por cono golpeado, una vez por intento. El balanceo y el cabeceo son respuestas amortiguadas de la carrocería. No simulan el vuelco del vehículo. Los valores son ilustrativos y no están calibrados para un equipo real.

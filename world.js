@@ -178,13 +178,6 @@ for(const s of [-1,1]){
  b(yard,lines,s*9,.002,0,.1,.004,26)
  b(yard,lines,0,.002,s*10,18,.004,.1)
  for(let i=-4;i<=4;i++)b(yard,lines,s*10,.002,i*2,2,.004,.083).rotation.y=-.72
- for(let i=-2;i<=2;i++){
- const x=s*8.5,z=4*i
- block(x,z,.38,.38)
- b(yard,rubber,x,.041,z,.398,.08,.398,.029)
- cyl(yard,0xff5006,x,.335,z,.16,.56,'y',24,.042)
- for(const h of [.3,.445])cyl(yard,0xfefefe,x,h,z,.163-(h-.09)*.21,.081,'y',24,.146-(h-.09)*.21)
- }
 }
 function container(x,z,c,y=0){
  if(!y)block(x,z,6.1,2.49)
@@ -294,9 +287,7 @@ export function setCourse(r){
  for(const z of [-.81,.81])b(fixtures,0x15447a,o.x,1.31,o.z+z,.113,2.62,.112)
  continue
  }
- b(fixtures,rubber,o.x,.035,o.z,.352,.074,.352)
- cyl(fixtures,0xff5500,o.x,.331,o.z,.162,.554,'y',20,.035)
- cyl(fixtures,0xffffff,o.x,.344,o.z,.107,.091,'y',20,.083)
+
  }
  if(r.level){
  const h=r.level
@@ -325,7 +316,14 @@ export function setCourse(r){
  return {g,badge}
  })
  bake(fixtures)
- modules.set(r.course,{root,tall,gates})
+ const cones=r.movable.map(()=>{
+ const o=group(root)
+ b(o,rubber,0,.035,0,.36,.07,.36,.016)
+ cyl(o,0xff5400,0,.332,0,.162,.55,'y',20,.033)
+ for(const h of [.29,.445])cyl(o,0xffffff,0,h,0,.162-(h-.09)*.23,.074,'y',20,.145-(h-.09)*.23)
+ bake(o);o.rotation.order='YXZ';return o
+ })
+ modules.set(r.course,{root,tall,gates,cones})
  }
  const module=modules.get(r.course)
  module.root.visible=true

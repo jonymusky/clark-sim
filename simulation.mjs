@@ -1,4 +1,5 @@
-import {layout} from './courses.mjs'
+import {createCones,dynamics} from './dynamics.mjs?v=4'
+import {layout} from './courses.mjs?v=4'
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const approach=(a,b,d)=>a+clamp(b-a,-d,d)
 const {sin,cos,abs,hypot}=Math
@@ -6,7 +7,9 @@ export class Run{
  constructor(limit,obstacles=[],course='basic'){
  this.course=course
  Object.assign(this,layout(course))
- obstacles=[...obstacles,...this.cones]
+ this.movable=createCones(this.cones)
+ this.roll=this.rollRate=this.pitch=this.pitchRate=0
+ obstacles=[...obstacles,...this.cones.filter(o=>o.post)]
  this.passed=0
  Object.assign(this,{limit,obstacles,x:0,z:course==='ramp'?-.1:2,yaw:0,v:0,turn:0,h:.08,time:0,stage:0,events:[],score:100,warning:'',distance:0,peak:0,active:new Set()})
  }
@@ -66,6 +69,7 @@ export class Run{
  }
  v=0
  }
+ dynamics(this,dt,v,fault)
  this.v=v
  const g=this.gate
  if(g&&hypot(this.x-g.x,this.z-g.z)<g.r&&(g.dir?g.dir*v>0&&g.dir*(g.z-old[1])<=0&&g.dir*(g.z-this.z)>=0&&cos(this.yaw)>.45:v===0)){
